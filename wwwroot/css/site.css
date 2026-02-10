@@ -1,0 +1,100 @@
+/* Temel font ve responsive ayarlar */
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background-color: #f5f7fa; /* Hafif kurumsal arka plan */
+}
+
+/* Navbar ve header gradient */
+.bg-gradient-to-r {
+    background: linear-gradient(135deg,#4e54c8,#8f94fb);
+    min-height: 100vh;
+}
+
+/* Kart tasarýmý */
+.card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.15);
+    background-color: #ffffffcc; /* Hafif þeffaf beyaz kart */
+    color: #333;
+}
+
+/* Butonlar */
+.btn-lg {
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+/* Form kontrolleri */
+.form-control-lg {
+    border-radius: 0.8rem;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+    .form-control-lg:focus {
+        border-color: #4e54c8;
+        box-shadow: 0 0 0 0.2rem rgba(78,84,200,0.25);
+    }
+
+/* Checkbox / Switch label */
+.form-check-label {
+    font-weight: 500;
+}
+
+/* Focus ve active durumlar */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(78,84,200,0.5);
+}
+
+/* Footer */
+footer {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+/* Link hover efektleri */
+a:hover {
+    text-decoration: none;
+    color: #4e54c8;
+}
+
+/* Responsive text ve icon */
+h2, h3, h4 {
+    font-weight: 700;
+}
+
+i {
+    transition: all 0.2s ease;
+}
+
+    i:hover {
+        transform: scale(1.1);
+    }
+.min-vh-100 {
+    min-height: 80vh !important;
+}

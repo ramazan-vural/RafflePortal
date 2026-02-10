@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Firma İsmi A.Ş.</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+    <!-- Head bölümüne ekle -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-sV6J2l8Z27xM+oXcTROD1eY6gB8XnnKbxREXv5Fw2aL4jTqlnZm9prc5v/9dOGhj1bWEdj+3ewRjb1t5e5D4xg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* Kurumsal renkler ve modern dokunuşlar */
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(316deg, #cb511e, #245ba7);
+        }
+
+        .navbar-brand img {
+            max-height: 50px;
+        }
+
+        .nav-link {
+            transition: 0.3s;
+        }
+
+            .nav-link:hover {
+                color: #ffd700 !important;
+            }
+
+        footer {
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+            footer a {
+                color: #4e54c8;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                footer a:hover {
+                    text-decoration: underline;
+                    color: #8f94fb;
+                }
+
+        /* Card ve container modernleştirme */
+        .container {
+            max-width: 1200px;
+        }
+
+        main {
+            min-height: 70vh;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-gift me-2"></i>
+                    <img src="~/img/logo.png" alt="RafflePortal Logo" />
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-1"></i> Ana Sayfa
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-semibold" href="\kvkk">
+                                <i class="fas fa-user-shield me-1"></i> Gizlilik
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-semibold" href="\login">
+                                <i class="fas fa-user-shield me-1"></i> Çekiliş Sonuçlandır
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container my-2 flex-grow-1">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top py-4 mt-auto text-center text-muted">
+        <div class="container">
+           <span class="">rVural | SoftWR |</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a> &copy; 2026
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

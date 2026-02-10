@@ -1,0 +1,380 @@
+﻿@using static RafflePortal.Controllers.HomeController
+@model List<ParticipantDto>
+
+@{
+    ViewData["Title"] = "Çekiliş";
+}
+
+<div class="container py-5 text-center">
+    <h1 class="fw-bold mb-3" style="color:#245ba7;">Çekiliş Katılımcıları</h1>
+    <p class="text-muted mb-4">Katılımcı Sayısı: @ViewBag.participantsCount</p>
+
+    <div class="mb-4 d-flex justify-content-center align-items-center gap-3 flex-wrap">
+        <label class="fw-semibold mb-0">Seçilecek kazanan sayısı:</label>
+        <select id="winnerCount" class="form-select form-select-sm" style="width:80px;">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+        </select>
+        <button id="startDrawBtn" class="btn btn-lg fw-bold text-white px-4 py-2 rounded-pill shadow-lg"
+                style="background: linear-gradient(316deg, #cb511e, #245ba7);">
+            🎁 Çekilişi Başlat
+        </button>
+    </div>
+
+    <!-- Toplar (katılımcılar) -->
+    <div id="circlesWrap" class="d-flex flex-wrap justify-content-center gap-4 mb-5"
+         style="max-width:1200px; margin:auto;">
+        @foreach (var participant in Model)
+        {
+            <div class="raffle-circle shadow-lg"
+                 data-id="@participant.Id"
+                 data-name="@participant.FullName"
+                 role="button" tabindex="0" aria-label="Katılımcı @participant.FullName">
+                <span class="raffle-number-text" style="font-size:-webkit-xxx-large;">@participant.Id</span>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Kazananlar modal -->
+<div class="modal fade" id="winnerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header text-white" style="background: linear-gradient(316deg,#cb511e,#245ba7);">
+                <h4 class="modal-title fw-bold w-100 text-center">🎉 Kazananlar 🎉</h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div id="winnersContainer" class="d-flex flex-wrap justify-content-center gap-4"></div>
+                <div id="winnersInfo" class="text-center mt-3 text-muted small"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti canvas -->
+<canvas id="confettiCanvas" style="position:fixed;left:0;top:0;pointer-events:none;z-index:1050;"></canvas>
+
+<style>
+    /* --- Toplar (katılımcı) --- */
+    .raffle-circle {
+        width: 125px;
+        height: 145px;
+        border-radius: 50%;
+        background: linear-gradient(180deg,#3a7bd5,#3a6073);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        flex: 0 0 calc(16.66% - 1rem);
+        user-select: none;
+    }
+
+        .raffle-circle:hover {
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 0 14px 30px rgba(18,52,86,0.18);
+        }
+
+    .raffle-number-text {
+        font-size: 28px;
+        letter-spacing: 1px;
+    }
+
+    /* highlight = seçim anı (pulse ve glow) */
+    .highlight {
+        animation: pulse 0.9s infinite alternate;
+        background: linear-gradient(316deg,#ff7b3a,#245ba7) !important;
+        box-shadow: 0 0 30px rgba(203,81,30,0.9);
+    }
+    @@keyframes pulse {
+        from
+
+    {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.18) translateY(-6px);
+    }
+
+    }
+
+    /* seçilmiş (kilitlenmiş) kazanan */
+    .locked {
+        animation: none !important;
+        transform: scale(1.0);
+        box-shadow: 0 18px 40px rgba(36,91,167,0.25);
+        outline: 6px solid rgba(36,91,167,0.08);
+    }
+
+    /* --- Modal içi kazanan kartları --- */
+    #winnersContainer {
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+        flex-wrap: wrap;
+    }
+
+    .winner-card {
+        width: 160px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 8px 30px rgba(12,35,64,0.08);
+        transition: transform .25s ease;
+    }
+
+        .winner-card:hover {
+            transform: translateY(-6px);
+        }
+
+    .winner-circle {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 30px;
+        background: linear-gradient(316deg,#cb511e,#245ba7);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+
+    .winner-name {
+        font-weight: 700;
+        color: #1f2d3d;
+        text-align: center;
+        font-size: 16px;
+    }
+
+    .winner-sub {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    /* responsive adaptasyon */
+    @@media (max-width: 992px) {
+        .raffle-circle
+
+    {
+        width: 110px;
+        height: 110px;
+        flex: 0 0 calc(25% - 1rem);
+    }
+
+    }
+    @@media (max-width: 576px) {
+        .raffle-circle
+
+    {
+        width: 90px;
+        height: 90px;
+        flex: 0 0 calc(50% - 1rem);
+    }
+
+    .raffle-number-text {
+        font-size: 20px;
+    }
+
+    .winner-card {
+        width: 45vw;
+    }
+
+    }
+</style>
+
+@section Scripts {
+    <script>
+        /* ---------- Yardımcı: bekleme (async delay) ---------- */
+        const delay = ms => new Promise(res => setTimeout(res, ms));
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const startBtn = document.getElementById("startDrawBtn");
+            const winnerCountSelect = document.getElementById("winnerCount");
+            const circlesWrap = document.getElementById("circlesWrap");
+            const confettiCanvas = document.getElementById("confettiCanvas");
+            let confettiEngine = null;
+
+            // Canvas boyutunu pencereye uydur
+            function resizeCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Basit confetti (ufak, performans dostu)
+            function fireConfetti() {
+                try {
+                    const ctx = confettiCanvas.getContext('2d');
+                    const particles = [];
+                    const colors = ['#ffbe0b','#fb5607','#ff006e','#8338ec','#3a7bd5','#245ba7'];
+                    const W = confettiCanvas.width, H = confettiCanvas.height;
+                    for (let i=0;i<90;i++){
+                        particles.push({
+                            x: Math.random()*W,
+                            y: -20 - Math.random()*H*0.2,
+                            vx: (Math.random()-0.5)*5,
+                            vy: 2 + Math.random()*6,
+                            r: 4 + Math.random()*6,
+                            color: colors[Math.floor(Math.random()*colors.length)]
+                        });
+                    }
+                    let t = 0;
+                    const raf = () => {
+                        ctx.clearRect(0,0,W,H);
+                        for (let p of particles) {
+                            p.x += p.vx;
+                            p.y += p.vy;
+                            p.vy += 0.05;
+                            ctx.save();
+                            ctx.fillStyle = p.color;
+                            ctx.beginPath();
+                            ctx.ellipse(p.x, p.y, p.r, p.r*0.6, Math.PI/5,0,Math.PI*2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                        t++;
+                        if (t < 240) requestAnimationFrame(raf);
+                        else ctx.clearRect(0,0,W,H);
+                    };
+                    requestAnimationFrame(raf);
+                } catch(e){ console.warn('Confetti hatası', e); }
+            }
+
+            // Kısa bip sesi (WebAudio) — izin verilirse çalar, yoksa sessizce geçer
+            function playBeep() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = 'sine';
+                    o.frequency.value = 880;
+                    o.connect(g);
+                    g.connect(ctx.destination);
+                    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.01);
+                    o.start();
+                    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+                    o.stop(ctx.currentTime + 0.25);
+                } catch(e) { /* tarayıcı izin/red olabilir */ }
+            }
+
+            // Seçim algoritması: element listesi, kaç tane seçeceği, animasyon süreleri
+            async function runDraw(count) {
+                const circles = Array.from(document.querySelectorAll(".raffle-circle"));
+                if (!circles || circles.length === 0) { alert("Katılımcı bulunamadı!"); return; }
+                if (circles.length < count) { alert(`En az ${count} katılımcı olmalı!`); return; }
+
+                startBtn.disabled = true;
+                winnerCountSelect.disabled = true;
+
+                const locked = []; // seçilen elementler
+                const highlightDuration = 2000; // tek seans hızlı tur zamanı (ms)
+                const betweenDelay = 2000;      // turlar arası bekleme (ms)
+
+                for (let round = 0; round < count; round++) {
+                    // hızlı rastgele ışık turu: 1.7s boyunca farklı topları hızlıca vurgula
+                    const timeEnd = Date.now() + highlightDuration;
+                    while (Date.now() < timeEnd) {
+                        // rasgele bir element al (kilitli olanları çıkar)
+                        let pool = circles.filter(c=> !locked.includes(c));
+                        let pick = pool[Math.floor(Math.random()*pool.length)];
+                        // temizle önceki geçici highlight'ları
+                        circles.forEach(c => c.classList.remove('temp-highlight'));
+                        // geçici highlight
+                        pick.classList.add('temp-highlight');
+                        // kısa bip
+                        playBeep();
+                        await delay(70 + Math.random()*110);
+                    }
+                    // final seçim: kalıcı seç
+                    let available = circles.filter(c=> !locked.includes(c));
+                    let winnerEl = available[Math.floor(Math.random()*available.length)];
+                    // temizle temp'leri
+                    circles.forEach(c => { c.classList.remove('temp-highlight'); c.classList.remove('highlight'); });
+                    // kilitle ve vurgula
+                    winnerEl.classList.add('highlight');
+                    winnerEl.classList.add('locked');
+                    locked.push(winnerEl);
+
+                    // küçük ses & kısa efekt
+                    playBeep();
+                    await delay(betweenDelay);
+                }
+
+                // küçük bekleme, sonra modal ve sonuç göster
+                await delay(1000);
+
+                // yapılandırılmış winner container doldur
+                const container = document.getElementById("winnersContainer");
+                container.innerHTML = "";
+
+                locked.forEach(el => {
+                    const id = el.dataset.id || '';
+                    const name = el.dataset.name || '';
+
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "winner-card";
+
+                    const circle = document.createElement("div");
+                    circle.className = "winner-circle";
+                    circle.innerHTML = `<div>${id}</div>`;
+
+                    const label = document.createElement("div");
+                    label.className = "winner-name";
+                    label.textContent = name;
+
+                    const sub = document.createElement("div");
+                    sub.className = "winner-sub";
+                    sub.textContent = `Numara: ${id}`;
+
+                    wrapper.appendChild(circle);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(sub);
+
+                    container.appendChild(wrapper);
+                });
+
+                // info
+                const info = document.getElementById("winnersInfo");
+                info.textContent = `Toplam katılımcı: ${circles.length} • Seçilen: ${locked.length}`;
+
+                // confetti + modal aç
+                fireConfetti();
+                await delay(300);
+                const modal = new bootstrap.Modal(document.getElementById("winnerModal"));
+                modal.show();
+
+                // otomatik confetti 2 kere daha
+                setTimeout(fireConfetti, 800);
+                setTimeout(fireConfetti, 1600);
+                setTimeout(fireConfetti, 2000);
+
+                // tekrar izin ver
+                startBtn.disabled = false;
+                winnerCountSelect.disabled = false;
+            }
+
+            // Başlat butonu
+            startBtn.addEventListener('click', () => {
+                const count = parseInt(winnerCountSelect.value || '3', 10);
+                runDraw(count).catch(err => { console.error(err); startBtn.disabled=false; winnerCountSelect.disabled=false; });
+            });
+
+        });
+    </script>
+}

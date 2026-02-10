@@ -1,0 +1,137 @@
+﻿@using RafflePortal.DataServices.EntityFrameworkCore.Entities
+@model RaffleEntry
+@{
+    ViewData["Title"] = "Çekilişe Katıl";
+}
+
+<style>
+    .custom-input {
+        height: 55px;
+        font-size: 1.1rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: -1.2rem !important;
+    }
+</style>
+<div class="d-flex justify-content-center align-items-center bg-light">
+    <div class="card shadow-lg rounded-5 p-4 p-md-5" style="max-width: 600px; width: 100%; background: #ffffff;">
+        <div class="text-center mb-2">
+             <h2 class="fw-bold text-dark">Çekilişe Katıl</h2>
+            <p class="text-muted fs-6">
+                Hemen kaydol ve büyük ödül şansını yakala!<br /> Katılımın hızlı, kolay ve güvenli.
+            </p>
+        </div>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger mt-3">Çekilişe daha önce katılmıştınız!</div>
+        }
+        <form asp-action="Index" method="post" class="needs-validation" novalidate>
+            <div class="mb-2">
+                <label asp-for="FullName" class="form-label fw-bold">
+                    <span class="text-danger">*</span> Ad Soyad
+                </label>
+                <br /> <span asp-validation-for="FullName" class="text-danger"></span>
+
+                <input asp-for="FullName" type="text" class="form-control form-control-lg rounded-3 border-primary"
+                       placeholder="Adınızı ve soyadınızı giriniz" required />
+            </div>
+            <div class="mb-2">
+                <label asp-for="Telephone" class="form-label fw-bold">
+                    <span class="text-danger">*</span> Telefon Numarası
+                </label><br />
+                <span asp-validation-for="Telephone" class="text-danger"></span>
+
+                <input asp-for="Telephone" type="tel"
+                       pattern="[0-9]{10,15}"
+                       class="form-control form-control-lg rounded-3 border-primary"
+                       placeholder="Telefon numaranızı giriniz"
+                       maxlength="15"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
+                <small class="text-muted">Sadece rakam kullanın, 10-15 hane</small><br />
+
+            </div>
+            <div class="mb-2">
+                <label asp-for="Email" class="form-label fw-bold">
+                    <span class="text-danger">*</span> e-Posta
+                </label><br />                <span asp-validation-for="Email" class="text-danger"></span>
+
+                <input asp-for="Email" type="email" class="form-control form-control-lg rounded-3 border-primary"
+                       placeholder="e-Posta adresinizi giriniz" required />
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Company" class="form-label fw-bold">
+                    Firma <small class="text-muted">(isteğe bağlı)</small>
+                </label>
+                <input asp-for="Company" type="text" class="form-control form-control-lg rounded-3 border-primary"
+                       placeholder="Firma adınızı giriniz" />
+            </div>
+
+     
+
+             <div class="mb-2">
+                <label asp-for="DateofBirth" class="form-label fw-bold">
+                    Doğum Tarihi <small class="text-muted">(isteğe bağlı)</small>
+                </label>
+                <input asp-for="DateofBirth" type="date"
+                       class="form-control form-control-lg rounded-3 border-primary"
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+
+
+
+
+            <div class="form-check form-switch mb-2">
+                <input asp-for="KvkkAccepted" class="form-check-input" type="checkbox" checked />
+                <label class="form-check-label">
+                    <i class="fas fa-lock text-success me-2"></i>
+                    KVKK <a href="#" data-bs-toggle="modal" data-bs-target="#kvkkModal" class="text-decoration-none">metnini</a> okudum ve kabul ediyorum.
+                  
+                </label>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+                <input asp-for="Accepted" class="form-check-input" type="checkbox" checked />
+                <label class="form-check-label"><i class="fas fa-file-alt text-success me-2"></i>Aydınlatma <a href="#" data-bs-toggle="modal" data-bs-target="#kvkkModal" class="text-decoration-none">metnini</a> okudum ve kabul ediyorum</label>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input asp-for="WantsOffer" class="form-check-input" type="checkbox" checked />
+                <label class="form-check-label"><i class="fas fa-gift text-warning me-2"></i>Teklif almak istiyorum</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                <i class="fas fa-ticket-alt me-2"></i>Çekilişe Katıl
+            </button>
+        </form><br />
+        <h5 class="text-center mb-4 text-dark">Katılımcı Sayısı: <font class="text-success fw-bold">@ViewBag.NumberofUsers</font></h5>
+
+    </div>
+</div>
+
+
+<!-- Modal -->
+<div class="modal fade" id="kvkkModal" tabindex="-1" aria-labelledby="kvkkModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="kvkkModalLabel"><i class="fas fa-shield-alt me-2 text-primary"></i> KVKK Metni</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <iframe src="@Url.Action("Kvkk", "Home")" width="100%" height="500px" style="border:none;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <a href="~/document/kvkk.pdf" class="btn btn-primary fw-bold" download>
+                    <i class="fas fa-download me-2"></i> PDF İndir
+                </a>
+                <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

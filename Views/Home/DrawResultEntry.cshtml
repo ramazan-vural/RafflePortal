@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Admin Girişi - Çekiliş";
+}
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+   
+    <div class="login-card shadow-lg rounded-4 p-8">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-white">Yönetici Paneli</h2>
+            <p class="" style="color:white;">Çekilişi sonuçlandırmak için;<br />Kullanıcı adı ve parolanız ile giriş yapın.</p>
+        </div>
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger mt-3">@ViewBag.ErrorMessage</div>
+        }
+        <form method="post" class="needs-validation" novalidate>
+            <div class="mb-3">
+                <label for="username" class="form-label fw-bold text-white">Kullanıcı Adı</label>
+                <input type="text" id="username" name="Username" class="form-control form-control-lg rounded-3"
+                       placeholder="Kullanıcı adınızı giriniz" required />
+                <div class="invalid-feedback">Kullanıcı adı zorunludur.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label fw-bold text-white">Parola</label>
+                <input type="password" id="password" name="Password" class="form-control form-control-lg rounded-3"
+                       placeholder="Parolanızı giriniz" required />
+                <div class="invalid-feedback">Parola zorunludur.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                <i class="fas fa-sign-in-alt me-2"></i> Giriş Yap
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<style>
+ 
+
+    .login-card {
+        background: linear-gradient(316deg,#ffffff,#245ba7);
+        width: 100%;
+        max-width: 400px;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(255,0,0,1);
+    }
+
+        .login-card .form-control {
+            background: #ffffff;
+            border: 1px solid #ffffff;
+            color: #000;
+        }
+
+            .login-card .form-control:focus {
+                border-color: #cb511e;
+                box-shadow: 0 0 8px #cb511e;
+                background: #ffffff;
+                color: #000;
+            }
+
+        .login-card .btn-primary {
+            background: linear-gradient(316deg,#cb511e,#245ba7);
+            border: none;
+            font-size: 1.1rem;
+        }
+
+            .login-card .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+    .form-label {
+        font-size: 1rem;
+    }
+
+    .invalid-feedback {
+        font-size: 0.85rem;
+        color: #ff6b6b;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Bootstrap validation
+        (function () {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+}
